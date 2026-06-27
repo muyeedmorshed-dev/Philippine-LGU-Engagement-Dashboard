@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Philippines LGU Engagement Dashboard | TowerCo</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #e5e7eb;
+      --blue: #0b5fff;
+      --blue-2: #0f3c88;
+      --cyan: #19b6d2;
+      --green: #12a66a;
+      --amber: #f59e0b;
+      --red: #e5484d;
+      --purple: #7c3aed;
+      --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, rgba(11, 95, 255, 0.12), transparent 28%), var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      background: linear-gradient(180deg, #0a1733 0%, #071126 100%);
+      color: #fff;
+      padding: 28px 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      gap: 13px;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 30px rgba(25, 182, 210, 0.26);
+    }
+
+    .tower-icon { width: 24px; height: 24px; }
+    .brand-title { font-weight: 800; letter-spacing: -0.02em; font-size: 16px; }
+    .brand-sub { color: #a9b6d3; font-size: 12px; margin-top: 3px; }
+
+    .nav-label {
+      color: #9fb0cf;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      margin: 22px 0 9px;
+    }
+
+    .tab-button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #dbe7ff;
+      padding: 12px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 650;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+    .tab-button:hover { background: rgba(255,255,255,0.08); }
+    .tab-button.active {
+      background: linear-gradient(90deg, rgba(25,182,210,0.24), rgba(11,95,255,0.24));
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+    .tab-ico {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.08);
+      color: #cfe9ff;
+      font-size: 14px;
+      flex: none;
+    }
+
+    .side-card {
+      margin-top: 28px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      padding: 16px;
+      border-radius: 16px;
+    }
+    .side-card h4 { margin: 0 0 8px; font-size: 13px; }
+    .side-card p { margin: 0; font-size: 12px; color: #b8c7e2; }
+
+    main { padding: 28px; overflow: hidden; }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: var(--blue-2);
+      background: #e8f1ff;
+      font-size: 12px;
+      font-weight: 750;
+      margin-bottom: 11px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 2.3vw, 36px);
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 10px 0 0;
+      max-width: 980px;
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-weight: 750;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.04);
+    }
+    .btn.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn:hover { transform: translateY(-1px); }
+
+    .tab-panel { display: none; animation: fade .18s ease-in; }
+    .tab-panel.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .grid { display: grid; gap: 16px; }
+    .grid.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.two { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(229,231,235,0.86);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 15px; letter-spacing: -0.02em; }
+    .card-note { color: var(--muted); font-size: 12px; }
+
+    .kpi {
+      min-height: 132px;
+      position: relative;
+    }
+    .kpi:after {
+      content: "";
+      position: absolute;
+      right: -28px;
+      top: -28px;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: rgba(11,95,255,0.10);
+    }
+    .kpi-label { color: var(--muted); font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em; }
+    .kpi-value { margin: 10px 0 5px; font-size: 32px; font-weight: 850; letter-spacing: -0.05em; }
+    .kpi-change { font-size: 12px; color: var(--muted); }
+    .kpi-change.good { color: var(--green); font-weight: 750; }
+    .kpi-change.warn { color: var(--amber); font-weight: 750; }
+    .kpi-change.bad { color: var(--red); font-weight: 750; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    input, select {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--ink);
+      outline: none;
+      font: inherit;
+      font-size: 13px;
+    }
+    .search { min-width: min(360px, 100%); }
+
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; font-size: 13px; }
+    th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f8fafc; color: #475467; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    tbody tr:hover { background: #f9fbff; }
+    td strong { color: #101828; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 750;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .b-blue { background: #e8f1ff; color: #0f3c88; }
+    .b-green { background: #e7f8ef; color: #027a48; }
+    .b-amber { background: #fff4d6; color: #92400e; }
+    .b-red { background: #ffe8e9; color: #b42318; }
+    .b-purple { background: #f1eaff; color: #5b21b6; }
+    .b-gray { background: #eef2f7; color: #475467; }
+
+    .score-pill {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 26px;
+      border-radius: 10px;
+      background: #eef4ff;
+      color: var(--blue-2);
+      font-weight: 850;
+    }
+
+    .bar-list { display: grid; gap: 12px; }
+    .bar-row { display: grid; grid-template-columns: 132px 1fr 42px; align-items: center; gap: 10px; font-size: 13px; }
+    .bar-track { height: 12px; border-radius: 999px; background: #eaf0f8; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--blue)); }
+    .bar-val { text-align: right; font-weight: 800; }
+
+    .heat-grid { display: grid; grid-template-columns: 1.2fr repeat(5, 0.7fr); gap: 8px; align-items: center; font-size: 12px; }
+    .heat-cell, .heat-head {
+      padding: 8px;
+      border-radius: 10px;
+      background: #f8fafc;
+      text-align: center;
+      font-weight: 700;
+    }
+    .heat-name { text-align: left; font-weight: 800; color: #101828; }
+    .heat-1 { background: #edf7f1; color: #027a48; }
+    .heat-2 { background: #e8f1ff; color: #0f3c88; }
+    .heat-3 { background: #fff4d6; color: #92400e; }
+    .heat-4 { background: #ffe8e9; color: #b42318; }
+    .heat-5 { background: #f1eaff; color: #5b21b6; }
+
+    .mini-chart {
+      display: grid;
+      gap: 10px;
+    }
+    .donut-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 10px 0; }
+    .donut-row:last-child { border-bottom: 0; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 8px; }
+    .dot.blue { background: var(--blue); }
+    .dot.green { background: var(--green); }
+    .dot.amber { background: var(--amber); }
+    .dot.red { background: var(--red); }
+    .dot.purple { background: var(--purple); }
+
+    .insight-box {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .insight {
+      display: flex;
+      gap: 11px;
+      padding: 13px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+    .insight-icon {
+      width: 31px;
+      height: 31px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #e8f1ff;
+    }
+    .insight h4 { margin: 0; font-size: 13px; }
+    .insight p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+
+    .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .profile-card h3 { margin: 0 0 8px; letter-spacing: -0.02em; }
+    .profile-meta { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .profile-card p { color: var(--muted); font-size: 13px; margin: 7px 0; }
+    .profile-section { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+    .profile-section h4 { margin: 0 0 7px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #475467; }
+    .profile-list { margin: 0; padding-left: 16px; color: var(--muted); font-size: 13px; }
+    .profile-list li { margin: 4px 0; }
+
+    .pipeline-card {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px;
+      border-radius: 15px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .rank {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #e8f1ff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--blue-2);
+    }
+    .pipeline-card h4 { margin: 0; font-size: 14px; }
+    .pipeline-card p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .source-list { display: grid; gap: 10px; }
+    .source-item { padding: 13px; border: 1px solid var(--line); background: #fff; border-radius: 14px; }
+    .source-item a { color: var(--blue-2); font-weight: 750; text-decoration: none; word-break: break-word; }
+    .source-item p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .tab-button { margin: 0; }
+      .grid.kpis, .grid.three, .grid.two, .profile-grid { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; }
+      .actions { justify-content: flex-start; }
+    }
+
+    @media print {
+      aside, .actions, .toolbar { display: none !important; }
+      main { padding: 0; }
+      .app-shell { display: block; }
+      .tab-panel { display: block !important; break-after: page; }
+      .card { box-shadow: none; border: 1px solid #ddd; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="tower-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3L5.5 21M12 3l6.5 18M8 13h8M9.5 9h5M7 17h10" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M9 5.5C7.8 6.2 7 7.5 7 9m8-3.5c1.2.7 2 2 2 3.5M6 3.5C3.8 4.8 2.5 6.9 2.5 9.5m15.5-6c2.2 1.3 3.5 3.4 3.5 6" stroke="white" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">LGU Engagement Dashboard</div>
+          <div class="brand-sub">Philippines TowerCo Intelligence</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Dashboard tabs</div>
+      <nav class="nav" id="nav"></nav>
+
+      <div class="side-card">
+        <h4>Operating principle</h4>
+        <p>Sales owns the customer. LGU engagement enables the location. SAQ validates. Rollout builds. Operations protects. Legal protects the company.</p>
+      </div>
+      <div class="side-card">
+        <h4>Data note</h4>
+        <p>This is a leadership dashboard template with seed intelligence. Validate officeholders and official contacts before outreach.</p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <div class="eyebrow">🇵🇭 Internal market intelligence · TowerCo LGU readiness</div>
+          <h1>Philippines LGU Engagement Dashboard</h1>
+          <p class="subtitle">A practical management dashboard for local-government engagement, permit ageing, site blockers, barangay risk, future site bank, and LGU-led infrastructure opportunities.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="window.print()">Print / Save PDF</button>
+          <button class="btn" onclick="exportVisibleTable()">Export current table</button>
+          <button class="btn primary" onclick="openTab('summary')">Leadership view</button>
+        </div>
+      </div>
+
+      <section class="tab-panel active" id="summary">
+        <div class="grid kpis" id="kpiGrid"></div>
+        <div class="grid two" style="margin-top:16px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Top 10 LGU Priority Score</h2>
+                <div class="card-note">Weighted score: business potential, permit complexity, barangay risk, operations risk, smart city opportunity, strategic relevance.</div>
+              </div>
+              <span class="badge b-blue">Leadership focus</span>
+            </div>
+            <div class="bar-list" id="priorityBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Permit Aging Snapshot</h2>
+                <div class="card-note">Sample active pipeline view by aging bucket.</div>
+              </div>
+              <span class="badge b-amber">Watchlist</span>
+            </div>
+            <div class="mini-chart" id="agingSnapshot"></div>
+            <div class="insight-box">
+              <div class="insight"><div class="insight-icon">⚠️</div><div><h4>Immediate escalation rule</h4><p>60+ day permit items should move from working-level follow-up to City Administrator / Mayor-level route where justified.</p></div></div>
+              <div class="insight"><div class="insight-icon">🏢</div><div><h4>NCR strategy</h4><p>Prioritize rooftops, IBS, small cells, smart poles, and public buildings. Ground-based sites need stronger barangay pre-alignment.</p></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid two" style="margin-top:16px;">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Risk Heatmap</h2><span class="card-note">1 low · 5 very high</span></div>
+            <div class="heat-grid" id="riskHeatmap"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Escalations Requiring Attention</h2><span class="badge b-red">Revenue risk</span></div>
+            <div id="topEscalations" class="grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="lgu-master">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 class="card-title">LGU Master Database</h2>
+              <div class="card-note">Priority LGU seed list with scoring and official public source links.</div>
+            </div>
+            <input class="search" id="lguSearch" placeholder="Search LGU, region, type, department..." oninput="renderLGUTable()" />
+          </div>
+          <div class="table-wrap"><table id="lguTable"></table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="permits">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 class="card-title">Permit & Site Tracker</h2>
+              <div class="card-note">Use this for SAQ / Rollout / Government Affairs weekly reviews.</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <select id="permitLguFilter" onchange="renderPermitTable()"><option value="all">All LGUs</option></select>
+              <select id="permitStageFilter" onchange="renderPermitTable()"><option value="all">All stages</option></select>
+              <input class="search" id="permitSearch" placeholder="Search site, blocker, owner..." oninput="renderPermitTable()" />
+            </div>
+          </div>
+          <div class="table-wrap"><table id="permitTable"></table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="stakeholders">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 class="card-title">Stakeholder Matrix</h2>
+              <div class="card-note">Map who influences approval, escalation, operations, and future opportunity development.</div>
+            </div>
+            <input class="search" id="stakeholderSearch" placeholder="Search office, role, owner..." oninput="renderStakeholderTable()" />
+          </div>
+          <div class="table-wrap"><table id="stakeholderTable"></table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="site-bank">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 class="card-title">Future Site Bank</h2>
+              <div class="card-note">Pre-qualified public/private assets aligned to MNO demand clusters.</div>
+            </div>
+            <input class="search" id="siteBankSearch" placeholder="Search location, asset type, risk..." oninput="renderSiteBankTable()" />
+          </div>
+          <div class="table-wrap"><table id="siteBankTable"></table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="opportunities">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Opportunity Pipeline</h2>
+                <div class="card-note">LGU as customer, partner, or public asset host.</div>
+              </div>
+            </div>
+            <div class="table-wrap"><table id="opportunityTable"></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Business Model Fit</h2><span class="badge b-purple">Future revenue</span></div>
+            <div id="oppCards" class="grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="risk">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 class="card-title">Risk & Escalation Register</h2>
+              <div class="card-note">Track permit, community, access, ROW, public asset, and operations risks.</div>
+            </div>
+            <input class="search" id="riskSearch" placeholder="Search issue, impact, owner..." oninput="renderRiskTable()" />
+          </div>
+          <div class="table-wrap"><table id="riskTable"></table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="profiles">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">LGU-Wise Strategic Profiles</h2>
+              <div class="card-note">Management summary for engagement planning. Validate contact persons before outreach.</div>
+            </div>
+            <select id="profileFilter" onchange="renderProfiles()"><option value="all">All profiles</option></select>
+          </div>
+        </div>
+        <div class="grid profile-grid" id="profilesGrid"></div>
+      </section>
+
+      <section class="tab-panel" id="sources">
+        <div class="grid two">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Official / Public Source Links</h2><span class="badge b-green">For verification</span></div>
+            <div class="source-list" id="sourceList"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Dashboard Usage Guidance</h2></div>
+            <div class="insight-box">
+              <div class="insight"><div class="insight-icon">1</div><div><h4>Weekly permit governance</h4><p>Government Affairs should run a weekly review with SAQ/Rollout using the Permit & Site Tracker, focused on ageing, blocker owner, and next action.</p></div></div>
+              <div class="insight"><div class="insight-icon">2</div><div><h4>Monthly leadership view</h4><p>Leadership should review top escalations, customer-priority blockers, revenue at risk, and top LGU opportunities.</p></div></div>
+              <div class="insight"><div class="insight-icon">3</div><div><h4>Quarterly LGU refresh</h4><p>Update leadership names, department contacts, and official links quarterly or after elections / administrative changes.</p></div></div>
+              <div class="insight"><div class="insight-icon">4</div><div><h4>Data privacy rule</h4><p>Use only public official contacts in this dashboard. Do not store private personal mobile numbers.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        <span>Seed version · Prepared for TowerCo internal planning · Generated 24 Jun 2026</span>
+        <span>Template data is illustrative and should be replaced with live CRM / SAQ / Rollout / Ops feeds.</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const tabs = [
+      {id:'summary', label:'Executive Summary', icon:'▦'},
+      {id:'lgu-master', label:'LGU Master Database', icon:'🏛️'},
+      {id:'permits', label:'Permit & Site Tracker', icon:'🧾'},
+      {id:'stakeholders', label:'Stakeholder Matrix', icon:'🤝'},
+      {id:'site-bank', label:'Future Site Bank', icon:'📍'},
+      {id:'opportunities', label:'Opportunity Pipeline', icon:'💡'},
+      {id:'risk', label:'Risk & Escalation', icon:'🚨'},
+      {id:'profiles', label:'LGU Profiles', icon:'📘'},
+      {id:'sources', label:'Sources & Guidance', icon:'🔎'}
+    ];
+
+    const lguData = [
+      {rank:1, name:'Quezon City', region:'NCR', type:'Highly Urbanized City', mayor:'Joy Belmonte', viceMayor:'Gian Sotto', admin:'City Administrator Office', business:5, permit:4, barangay:4, ops:4, smart:5, strategic:5, departments:'Mayor, City Administrator, OBO, Planning, Engineering, BPLO, Barangay & Community Relations, DRRMO, ITDD, Legal, Procurement', official:'https://quezoncity.gov.ph/quezon-city-government-directory/', thesis:'Largest NCR demand base; strong rooftop, IBS, small cell, public asset, and barangay management relevance.'},
+      {rank:2, name:'Makati City', region:'NCR', type:'Highly Urbanized City', mayor:'Maria Lourdes Nancy S. Binay', viceMayor:'Romulo V. Peña Jr.', admin:'City Administrator / Mayor route', business:5, permit:5, barangay:3, ops:4, smart:5, strategic:5, departments:'Mayor, OBO, Planning/Zoning, Engineering, BPLO, Traffic, Legal, Treasurer, IT/Smart City', official:'https://www.makati.gov.ph/cms/the-city/city-government/78?content=4581', thesis:'Premium CBD market; high-rise rooftop, IBS/DAS, enterprise SLA and small-cell opportunity.'},
+      {rank:3, name:'Taguig City', region:'NCR', type:'Highly Urbanized City', mayor:'Lani Cayetano', viceMayor:'Arvin Ian Alit', admin:'City Administrator / Mayor route', business:5, permit:4, barangay:4, ops:4, smart:5, strategic:5, departments:'Mayor, City Administrator, OBO, Planning, Engineering, Traffic, Legal, Barangay Affairs, IT/Smart City, BAC', official:'https://www.taguig.gov.ph/our-leaders/', thesis:'BGC and commercial growth; high neutral-host, rooftop, smart pole and small-cell relevance.'},
+      {rank:4, name:'Pasig City', region:'NCR', type:'Highly Urbanized City', mayor:'Vico Sotto', viceMayor:'Dodot Jaworski', admin:'City Administrator / Mayor route', business:5, permit:4, barangay:3, ops:4, smart:5, strategic:5, departments:'Mayor, OBO, Planning, Engineering, BPLO, Traffic & Parking, DRRMO, Legal, IT', official:'https://pasigcity.gov.ph/about-pasig-city/directory', thesis:'Ortigas/C5 corridor; strong rooftop, IBS, small-cell, road coordination and public-infra opportunity.'},
+      {rank:5, name:'City of Manila', region:'NCR', type:'Highly Urbanized City', mayor:'Isko Moreno Domagoso', viceMayor:'Public city source to verify', admin:'City Administrator / Barangay Bureau route', business:5, permit:5, barangay:5, ops:5, smart:4, strategic:5, departments:'Mayor, Barangay Bureau, OBO, Planning, Engineering, Traffic, DRRMO, Legal, Permits, Treasurer', official:'https://citycouncilofmanila.com.ph/city-of-manila-information/', thesis:'Dense historic core; high public building, IBS, market/terminal and public safety demand, but high complexity.'},
+      {rank:6, name:'Parañaque City', region:'NCR', type:'Highly Urbanized City', mayor:'Official source to verify', viceMayor:'Official source to verify', admin:'City Administrator / Mayor route', business:4, permit:4, barangay:4, ops:4, smart:4, strategic:4, departments:'OBO, BPLO, Planning/Zoning, Engineering, Traffic, DRRMO, Barangay Affairs, Legal, Treasurer', official:'https://app.bploparanaque.com/', thesis:'Airport, bay, logistics, entertainment and residential corridors; rooftop, IBS and ROW relevance.'},
+      {rank:7, name:'Cebu City', region:'Central Visayas', type:'Highly Urbanized City', mayor:'Official source to verify', viceMayor:'Official source to verify', admin:'City Administrator / Mayor route', business:5, permit:4, barangay:4, ops:4, smart:4, strategic:5, departments:'OBO, Planning/Zoning, Engineering/Public Works, BPLO, Traffic, DRRMO, Legal, Procurement, IT', official:'https://www.cebucity.gov.ph/', thesis:'Visayas anchor hub; regional MNO demand, BPO/commercial density, transport nodes and public buildings.'},
+      {rank:8, name:'Davao City', region:'Davao Region', type:'Highly Urbanized City', mayor:'Sebastian Z. Duterte', viceMayor:'Rodrigo S. Duterte II', admin:'Francis Mark Layog', business:5, permit:3, barangay:3, ops:4, smart:4, strategic:5, departments:'City Administrator, OBO, Planning, Engineering, Public Safety, DRRMO, BPLO, Legal, Barangay Affairs, IT', official:'https://davaocity.gov.ph/know-davao-city/directory-of-davao-city-government-department-heads/', thesis:'Mindanao anchor city; wide geography, public safety, disaster resilience and regional expansion relevance.'},
+      {rank:9, name:'Iloilo City', region:'Western Visayas', type:'Highly Urbanized City', mayor:'Official source to verify', viceMayor:'Official source to verify', admin:'City Administrator / Mayor route', business:4, permit:3, barangay:3, ops:3, smart:4, strategic:4, departments:'OBO, Planning, Engineering, BPLO, DRRMO, Traffic, Legal, Treasurer, IT/Smart City, Procurement', official:'https://iloilocity.gov.ph/iloilo-city-government-directory/', thesis:'Regional growth hub; public infrastructure, smart city, hospital/school/terminal IBS and resilience potential.'},
+      {rank:10, name:'Cagayan de Oro City', region:'Northern Mindanao', type:'Highly Urbanized City', mayor:'Official source to verify', viceMayor:'Official source to verify', admin:'Roy Hilario Raagas', business:4, permit:3, barangay:3, ops:4, smart:3, strategic:4, departments:'City Administrator, OBO, Planning, Engineering, BPLO, Traffic, DRRMO, Legal, Treasurer, Barangay Affairs', official:'https://www.cagayandeoro.gov.ph/index.php/news/the-city-hall/the-departments-and-offices.html', thesis:'Northern Mindanao gateway; logistics, commercial expansion, disaster resilience and future site bank relevance.'}
+    ];
+
+    function score(l) { return Math.round((l.business*25 + l.permit*20 + l.barangay*15 + l.ops*15 + l.smart*15 + l.strategic*10)); }
+
+    const permits = [
+      {site:'QC-RT-104', mno:'Globe', lgu:'Quezon City', barangay:'Bagumbayan', type:'Rooftop', stage:'Building Permit', permits:'Barangay clearance, zoning, building permit, BFP', submitted:'2026-05-02', days:53, blocker:'OBO structural review pending', office:'OBO', owner:'Rollout', escalation:'Dept Head', next:'Submit revised structural calculation', target:'2026-07-05', revenue:0.82},
+      {site:'MKT-IBS-018', mno:'Smart', lgu:'Makati City', barangay:'San Lorenzo', type:'IBS/DAS', stage:'Locational Clearance', permits:'Zoning/locational clearance, building admin approval', submitted:'2026-05-14', days:41, blocker:'Building admin authority document required', office:'Planning/Zoning', owner:'SAQ', escalation:'Working', next:'Collect building authority and refile', target:'2026-07-02', revenue:1.10},
+      {site:'TGT-SC-031', mno:'DITO', lgu:'Taguig City', barangay:'Fort Bonifacio', type:'Small Cell', stage:'ROW / Traffic', permits:'Engineering clearance, traffic work window', submitted:'2026-04-22', days:63, blocker:'Road occupancy work window not confirmed', office:'Engineering / Traffic', owner:'Rollout', escalation:'City Admin', next:'Request coordination meeting with Engineering and Traffic', target:'2026-07-10', revenue:0.64},
+      {site:'PSG-GB-090', mno:'Globe', lgu:'Pasig City', barangay:'Ugong', type:'GBT', stage:'Barangay Clearance', permits:'Barangay clearance, zoning pre-check', submitted:'2026-06-03', days:21, blocker:'Community concern on tower safety', office:'Barangay', owner:'SAQ / Govt Affairs', escalation:'Working', next:'Hold barangay briefing with safety factsheet', target:'2026-07-01', revenue:0.48},
+      {site:'MNL-RT-077', mno:'Smart', lgu:'City of Manila', barangay:'Ermita', type:'Rooftop', stage:'Zoning Review', permits:'Barangay, locational, building, BFP', submitted:'2026-04-18', days:67, blocker:'Heritage / district sensitivity clarification', office:'Planning', owner:'SAQ / Legal', escalation:'City Admin', next:'Request formal zoning interpretation', target:'2026-07-14', revenue:1.35},
+      {site:'PRQ-IBS-012', mno:'Globe', lgu:'Parañaque City', barangay:'Tambo', type:'IBS/DAS', stage:'BFP Review', permits:'BFP/FSEC, building permit amendment', submitted:'2026-05-27', days:28, blocker:'Fire safety layout comment', office:'BFP / OBO', owner:'HSE / Rollout', escalation:'Working', next:'Resubmit fire safety mark-up', target:'2026-07-03', revenue:0.72},
+      {site:'CEB-GB-144', mno:'Smart', lgu:'Cebu City', barangay:'Lahug', type:'GBT', stage:'Building Permit', permits:'Barangay, zoning, building permit', submitted:'2026-05-07', days:48, blocker:'Sequential office endorsement', office:'OBO / Engineering', owner:'Rollout', escalation:'Dept Head', next:'Weekly permit review with OBO focal', target:'2026-07-09', revenue:0.95},
+      {site:'DVO-GB-201', mno:'Globe', lgu:'Davao City', barangay:'Buhangin', type:'GBT', stage:'Construction', permits:'Approved building; traffic/work notice', submitted:'2026-06-12', days:12, blocker:'Access timing due to local road works', office:'Engineering / Barangay', owner:'Rollout / Ops', escalation:'Working', next:'Coordinate access schedule', target:'2026-06-30', revenue:0.52},
+      {site:'ILO-RT-055', mno:'DITO', lgu:'Iloilo City', barangay:'Mandurriao', type:'Rooftop', stage:'Lease / Authority', permits:'Owner authority, barangay, zoning', submitted:'2026-06-01', days:23, blocker:'Building owner board approval', office:'Private owner / Barangay', owner:'SAQ', escalation:'Working', next:'Secure board resolution', target:'2026-07-04', revenue:0.44},
+      {site:'CDO-GB-033', mno:'Smart', lgu:'Cagayan de Oro City', barangay:'Lapasan', type:'GBT', stage:'Excavation / Access', permits:'Engineering permit, traffic plan, barangay notice', submitted:'2026-05-19', days:36, blocker:'Road restoration method statement', office:'Engineering', owner:'Rollout', escalation:'Working', next:'Submit restoration plan and bond confirmation', target:'2026-07-08', revenue:0.57},
+      {site:'QC-SP-006', mno:'Multi-MNO', lgu:'Quezon City', barangay:'Diliman', type:'Smart Pole', stage:'Opportunity Validation', permits:'Public asset route, legal review, engineering', submitted:'2026-06-10', days:14, blocker:'Business model route not agreed', office:'LEDIPO / Legal / ITDD', owner:'BD / Legal', escalation:'Leadership', next:'Prepare PPP vs lease option note', target:'2026-07-15', revenue:0.00},
+      {site:'MNL-IBS-022', mno:'Multi-MNO', lgu:'City of Manila', barangay:'Tondo', type:'IBS/DAS', stage:'Barangay Clearance', permits:'Barangay, public building authority, OBO', submitted:'2026-04-30', days:55, blocker:'Public market authority clarification', office:'Barangay Bureau / Legal', owner:'SAQ / Legal', escalation:'City Admin', next:'Seek public asset authority confirmation', target:'2026-07-12', revenue:0.88}
+    ];
+
+    const stakeholders = [
+      {lgu:'All priority LGUs', office:'Mayor’s Office', role:'Executive alignment, policy direction, escalation, public asset support', influence:'High', status:'Targeted courtesy route', owner:'Government Affairs / Leadership', next:'Secure LGU-specific courtesy deck'},
+      {lgu:'All priority LGUs', office:'City Administrator', role:'Cross-office coordination and practical escalation point', influence:'High', status:'Priority focal route', owner:'Government Affairs', next:'Create monthly permit-aging review format'},
+      {lgu:'All priority LGUs', office:'Office of the Building Official', role:'Building permit, inspection, structural/electrical/mechanical review', influence:'High', status:'Working-level critical', owner:'SAQ / Rollout', next:'Build OBO checklist by LGU'},
+      {lgu:'All priority LGUs', office:'Planning / Zoning', role:'Locational clearance and land-use fit', influence:'High', status:'Pre-SAQ gatekeeper', owner:'SAQ', next:'Add zoning pre-check before landlord commitment'},
+      {lgu:'All priority LGUs', office:'Engineering / Public Works', role:'Road works, excavation, ROW, public works interface', influence:'Medium-High', status:'Construction interface', owner:'Rollout', next:'Standard method statement and restoration plan'},
+      {lgu:'All priority LGUs', office:'BPLO', role:'Business permit and Mayor’s permit process', influence:'Medium', status:'Compliance route', owner:'Finance / Legal / Operations', next:'Create renewal calendar'},
+      {lgu:'All priority LGUs', office:'Barangay Captain / Council', role:'Barangay clearance, community acceptance, access, local complaint resolution', influence:'High', status:'Ground-level route', owner:'SAQ / Operations / Govt Affairs', next:'Prepare barangay engagement kit'},
+      {lgu:'All priority LGUs', office:'DRRMO', role:'Disaster response coordination and critical communications', influence:'Medium', status:'Operations resilience route', owner:'Operations / HSE', next:'Add emergency contact matrix'},
+      {lgu:'All priority LGUs', office:'Legal Office', role:'Public asset use, contracts, disputes, PPP/concession review', influence:'High', status:'Deal protection route', owner:'Legal', next:'Prepare public asset legal decision tree'},
+      {lgu:'All priority LGUs', office:'Procurement / BAC', role:'Procurement process for LGU-as-customer opportunities', influence:'High', status:'Opportunity route', owner:'Sales / Legal', next:'Map PPP/procurement route by opportunity'}
+    ];
+
+    const siteBank = [
+      {location:'City Hall / civic complex rooftops', lgu:'Quezon City', barangay:'Diliman / Central area', asset:'Public building rooftop', ownership:'Public', siteType:'Rooftop / IBS / public Wi-Fi', demand:'Multi-MNO capacity and public service demand', feasibility:'Pre-screen', alignment:'Needs City Admin + Legal', risk:'Medium', next:'Request public asset inventory route'},
+      {location:'CBD high-rise cluster', lgu:'Makati City', barangay:'San Lorenzo / Bel-Air', asset:'Private rooftop / building IBS', ownership:'Private', siteType:'Rooftop / IBS / small cell', demand:'Enterprise data and indoor coverage', feasibility:'High', alignment:'Building-level', risk:'Medium', next:'Bundle building owner pitches with MNO demand'},
+      {location:'BGC corridor smart pole cluster', lgu:'Taguig City', barangay:'Fort Bonifacio', asset:'Street furniture / public ROW', ownership:'Mixed', siteType:'Smart pole / small cell', demand:'5G densification / public safety', feasibility:'Medium', alignment:'Needs Engineering + Legal + IT', risk:'High', next:'Develop smart pole concept note'},
+      {location:'Ortigas / C5 mixed-use corridor', lgu:'Pasig City', barangay:'Ugong / San Antonio', asset:'Rooftop + street furniture', ownership:'Mixed', siteType:'Rooftop / small cell', demand:'High traffic corridor', feasibility:'Medium-High', alignment:'Traffic + OBO', risk:'Medium', next:'Identify 10 priority rooftops'},
+      {location:'Public market / hospital cluster', lgu:'City of Manila', barangay:'Tondo / Ermita', asset:'Public building / market', ownership:'Public', siteType:'IBS / Wi-Fi / CCTV host', demand:'Dense public footfall', feasibility:'Medium', alignment:'Needs Legal + Barangay Bureau', risk:'High', next:'Pilot one public building IBS opportunity'},
+      {location:'Airport / bay commercial corridor', lgu:'Parañaque City', barangay:'Tambo / Entertainment City', asset:'Commercial rooftop / transport node', ownership:'Mixed', siteType:'IBS / rooftop / small cell', demand:'Airport, casino, logistics traffic', feasibility:'Medium', alignment:'OBO + Traffic + property owners', risk:'Medium-High', next:'Map aviation/height constraints'},
+      {location:'Cebu IT / Lahug area', lgu:'Cebu City', barangay:'Lahug', asset:'Rooftop / public site', ownership:'Mixed', siteType:'Rooftop / IBS / GBT', demand:'BPO / regional enterprise demand', feasibility:'Medium-High', alignment:'OBO + Planning', risk:'Medium', next:'Build Visayas demand cluster map'},
+      {location:'Davao public safety and DRRMO nodes', lgu:'Davao City', barangay:'Buhangin / Poblacion', asset:'Public safety facility', ownership:'Public', siteType:'Resilient site / backup power', demand:'Disaster and emergency communications', feasibility:'Medium', alignment:'DRRMO + Public Safety', risk:'Medium', next:'Propose resilient communications partnership'},
+      {location:'Iloilo civic / hospital / school corridor', lgu:'Iloilo City', barangay:'Mandurriao / City Proper', asset:'Public building / rooftop', ownership:'Public/Mixed', siteType:'IBS / rooftop / Wi-Fi', demand:'Regional growth and public facilities', feasibility:'Medium', alignment:'City Admin + OBO', risk:'Medium', next:'Screen 5 public facilities'},
+      {location:'CDO logistics / flood-resilient corridors', lgu:'Cagayan de Oro City', barangay:'Lapasan / Carmen', asset:'Ground parcel / rooftop', ownership:'Mixed', siteType:'GBT / rooftop / resilient site', demand:'Northern Mindanao gateway coverage', feasibility:'Medium', alignment:'Engineering + DRRMO', risk:'Medium', next:'Overlay flood and ROW risk maps'}
+    ];
+
+    const opportunities = [
+      {lgu:'Quezon City', type:'Smart poles', description:'Multi-use poles for small cells, CCTV, sensors and public Wi-Fi in high-footfall areas', model:'PPP / concession / lease', decision:'Mayor, ITDD, Engineering, Legal', mno:'Multi-MNO small-cell demand', status:'Concept', next:'Prepare technical and legal model options'},
+      {lgu:'Makati City', type:'IBS/DAS', description:'Neutral-host coverage for public buildings and high-rise enterprise clusters', model:'Building lease / managed service', decision:'OBO, building owners, Mayor route if public asset', mno:'MNO tenant anchor', status:'Pipeline', next:'Cluster priority buildings'},
+      {lgu:'Taguig City', type:'Street furniture', description:'Urban small-cell and smart-pole corridor in BGC / commercial districts', model:'Concession / public-private partnership', decision:'Engineering, IT, Legal, Mayor', mno:'5G densification', status:'Concept', next:'Develop pilot corridor proposal'},
+      {lgu:'City of Manila', type:'Public safety network', description:'CCTV hosting, public Wi-Fi and command-center connectivity for dense public areas', model:'Procurement / PPP', decision:'Mayor, Public Safety, IT, BAC', mno:'Backhaul / service partner', status:'Qualification', next:'Verify procurement appetite and funding'},
+      {lgu:'Davao City', type:'Disaster-resilient sites', description:'Backup-power and emergency communication nodes for critical facilities', model:'Managed infrastructure / PPP', decision:'DRRMO, Public Safety, Mayor', mno:'Resilience partner', status:'Concept', next:'DRRMO use-case workshop'},
+      {lgu:'Cebu City', type:'Public building IBS', description:'Indoor neutral-host coverage for civic buildings, markets, terminals, hospitals', model:'Lease / managed service', decision:'City Admin, OBO, Legal, asset owner', mno:'Tenant model', status:'Screening', next:'Build public asset shortlist'}
+    ];
+
+    const risks = [
+      {lgu:'City of Manila', issue:'Heritage/district zoning sensitivity delaying rooftop approval', site:'MNL-RT-077', impact:'RFAI delayed for MNO priority site', revenue:'PHP 1.35M/mo', aging:67, level:'City Admin', owner:'SAQ / Legal', intervention:'Formal zoning interpretation and escalation meeting', status:'Open'},
+      {lgu:'Taguig City', issue:'Road occupancy work window not confirmed for smart/small cell build', site:'TGT-SC-031', impact:'Construction cannot start', revenue:'PHP 0.64M/mo', aging:63, level:'City Admin', owner:'Rollout', intervention:'Engineering + Traffic coordination meeting', status:'Open'},
+      {lgu:'Quezon City', issue:'OBO structural comments pending closure', site:'QC-RT-104', impact:'Building permit aging approaching leadership threshold', revenue:'PHP 0.82M/mo', aging:53, level:'Dept Head', owner:'Rollout', intervention:'Submit revised structural pack', status:'In progress'},
+      {lgu:'City of Manila', issue:'Public market authority unclear for IBS pilot', site:'MNL-IBS-022', impact:'Public asset opportunity blocked', revenue:'PHP 0.88M/mo', aging:55, level:'City Admin', owner:'Legal / BD', intervention:'Confirm legal authority and asset-owning department', status:'Open'},
+      {lgu:'Pasig City', issue:'Barangay community concern on tower safety', site:'PSG-GB-090', impact:'Barangay clearance risk', revenue:'PHP 0.48M/mo', aging:21, level:'Working', owner:'SAQ / Govt Affairs', intervention:'Community briefing and safety factsheet', status:'In progress'}
+    ];
+
+    const sources = [
+      {name:'Local Government Code of 1991 / RA 7160', url:'https://lawphil.net/statutes/repacts/ra1991/ra_7160_1991.html', note:'Basis for LGU structure, local autonomy, local offices and powers.'},
+      {name:'Ease of Doing Business Law / RA 11032 IRR', url:'https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/96391', note:'Streamlining, barangay clearance, and government transaction standards.'},
+      {name:'EO 32 IRR on Streamlined Permitting for Telecom and Internet Infrastructure', url:'https://pco.gov.ph/news_releases/govt-issues-irr-for-streamlined-permitting-process-for-telco-internet-infrastructure-construction/', note:'Policy basis for telecom infrastructure permitting streamlining.'},
+      {name:'DICT Common Tower Policy', url:'https://cms-cdn.e.gov.ph/DICT/pdf/Final-Version-Rules-on-the-Accelerated-Roll-Out-of-Common-Towers-in-the-Philippines.pdf', note:'Common tower/shared passive infrastructure policy reference.'},
+      {name:'Government Procurement / RA 12009', url:'https://lawphil.net/statutes/repacts/ra2024/ra_12009_2024.html', note:'Relevant for LGU-as-customer opportunities.'},
+      {name:'PPP Code / RA 11966', url:'https://ppp.gov.ph/republic-act-no-11966/', note:'Relevant for PPP/concession opportunities with LGUs.'},
+      {name:'Data Privacy Act / RA 10173', url:'https://privacy.gov.ph/data-privacy-act/', note:'Relevant for CCTV, public Wi-Fi and smart city opportunities.'},
+      {name:'Quezon City Government Directory', url:'https://quezoncity.gov.ph/quezon-city-government-directory/', note:'Official public directory for QC departments and contacts.'},
+      {name:'Makati City Government / Elected Officials', url:'https://www.makati.gov.ph/cms/the-city/city-government/78?content=4581', note:'Official Makati leadership page.'},
+      {name:'Taguig City Official Leaders Page', url:'https://www.taguig.gov.ph/our-leaders/', note:'Official Taguig leadership source.'},
+      {name:'Pasig City Directory', url:'https://pasigcity.gov.ph/about-pasig-city/directory', note:'Official Pasig department directory.'},
+      {name:'City of Manila Information / Offices', url:'https://citycouncilofmanila.com.ph/city-of-manila-information/', note:'Public Manila office and department reference.'},
+      {name:'Parañaque BPLO Portal', url:'https://app.bploparanaque.com/', note:'Official business permit reference.'},
+      {name:'Cebu City Official Portal', url:'https://www.cebucity.gov.ph/', note:'Official Cebu City portal, forms and services.'},
+      {name:'Davao City Government Department Directory', url:'https://davaocity.gov.ph/know-davao-city/directory-of-davao-city-government-department-heads/', note:'Official Davao City department directory.'},
+      {name:'Iloilo City Government Directory', url:'https://iloilocity.gov.ph/iloilo-city-government-directory/', note:'Official Iloilo City directory.'},
+      {name:'Cagayan de Oro City Departments and Offices', url:'https://www.cagayandeoro.gov.ph/index.php/news/the-city-hall/the-departments-and-offices.html', note:'Official CDO department reference.'}
+    ];
+
+    function initNav() {
+      const nav = document.getElementById('nav');
+      nav.innerHTML = tabs.map(t => `<button class="tab-button ${t.id==='summary'?'active':''}" onclick="openTab('${t.id}')"><span class="tab-ico">${t.icon}</span><span>${t.label}</span></button>`).join('');
+    }
+
+    function openTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+      [...document.querySelectorAll('.tab-button')].find(b => b.getAttribute('onclick').includes(id)).classList.add('active');
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function statusBadge(value, type='score') {
+      if (type === 'risk') return value >= 5 ? 'b-red' : value >= 4 ? 'b-amber' : value >= 3 ? 'b-blue' : 'b-green';
+      if (type === 'aging') return value >= 60 ? 'b-red' : value >= 45 ? 'b-amber' : value >= 30 ? 'b-blue' : 'b-green';
+      return 'b-blue';
+    }
+
+    function kpis() {
+      const revenue = permits.reduce((s,p)=>s+p.revenue,0).toFixed(2);
+      const aged = permits.filter(p=>p.days>=45).length;
+      const highRisk = risks.filter(r=>r.aging>=45).length;
+      const opp = opportunities.length;
+      const cards = [
+        {label:'Priority LGUs', value:lguData.length, change:'Top 10 seed list ready', cls:'good'},
+        {label:'Permit items', value:permits.length, change:`${aged} items aged 45+ days`, cls: aged>0?'warn':'good'},
+        {label:'Revenue at risk', value:`₱${revenue}M`, change:'Sample monthly delayed revenue', cls:'bad'},
+        {label:'LGU opportunities', value:opp, change:'Smart poles · IBS · CCTV · Wi-Fi', cls:'good'}
+      ];
+      document.getElementById('kpiGrid').innerHTML = cards.map(c => `<div class="card kpi"><div class="kpi-label">${c.label}</div><div class="kpi-value">${c.value}</div><div class="kpi-change ${c.cls}">${c.change}</div></div>`).join('');
+    }
+
+    function renderBars() {
+      const max = Math.max(...lguData.map(score));
+      document.getElementById('priorityBars').innerHTML = lguData.map(l => {
+        const s = score(l);
+        return `<div class="bar-row"><strong>${l.rank}. ${l.name}</strong><div class="bar-track"><div class="bar-fill" style="width:${(s/max)*100}%"></div></div><div class="bar-val">${s}</div></div>`;
+      }).join('');
+    }
+
+    function renderAging() {
+      const buckets = [
+        {label:'0–15 days', count: permits.filter(p=>p.days<=15).length, cls:'green'},
+        {label:'16–30 days', count: permits.filter(p=>p.days>15 && p.days<=30).length, cls:'blue'},
+        {label:'31–45 days', count: permits.filter(p=>p.days>30 && p.days<=45).length, cls:'amber'},
+        {label:'46–60 days', count: permits.filter(p=>p.days>45 && p.days<=60).length, cls:'purple'},
+        {label:'60+ days', count: permits.filter(p=>p.days>60).length, cls:'red'}
+      ];
+      document.getElementById('agingSnapshot').innerHTML = buckets.map(b => `<div class="donut-row"><span><span class="dot ${b.cls}"></span>${b.label}</span><strong>${b.count}</strong></div>`).join('');
+    }
+
+    function renderHeatmap() {
+      const headers = ['LGU','Permit','Barangay','Ops','Smart','Score'];
+      let html = headers.map(h=>`<div class="heat-head">${h}</div>`).join('');
+      lguData.forEach(l => {
+        html += `<div class="heat-cell heat-name">${l.name}</div><div class="heat-cell heat-${l.permit}">${l.permit}</div><div class="heat-cell heat-${l.barangay}">${l.barangay}</div><div class="heat-cell heat-${l.ops}">${l.ops}</div><div class="heat-cell heat-${l.smart}">${l.smart}</div><div class="heat-cell heat-5">${score(l)}</div>`;
+      });
+      document.getElementById('riskHeatmap').innerHTML = html;
+    }
+
+    function renderTopEscalations() {
+      document.getElementById('topEscalations').innerHTML = risks.slice(0,4).map(r => `<div class="pipeline-card"><div class="rank">${r.aging}</div><div><h4>${r.site} · ${r.lgu}</h4><p>${r.issue}</p><p><strong>${r.revenue}</strong> · ${r.intervention}</p></div><span class="badge ${statusBadge(r.aging,'aging')}">${r.level}</span></div>`).join('');
+    }
+
+    function tableHTML(headers, rows) {
+      return `<thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>`;
+    }
+
+    function includesAny(obj, text) {
+      return Object.values(obj).join(' ').toLowerCase().includes(text.toLowerCase());
+    }
+
+    function renderLGUTable() {
+      const q = document.getElementById('lguSearch')?.value || '';
+      const data = lguData.filter(l => includesAny(l, q));
+      const rows = data.map(l => `<tr><td><strong>${l.rank}. ${l.name}</strong><br><span class="card-note">${l.region} · ${l.type}</span></td><td>${l.mayor}<br><span class="card-note">Vice Mayor: ${l.viceMayor}</span></td><td>${l.admin}</td><td><span class="score-pill">${score(l)}</span></td><td><span class="badge ${statusBadge(l.permit,'risk')}">Permit ${l.permit}</span></td><td><span class="badge ${statusBadge(l.barangay,'risk')}">Barangay ${l.barangay}</span></td><td><span class="badge ${statusBadge(l.ops,'risk')}">Ops ${l.ops}</span></td><td><span class="badge ${statusBadge(l.smart,'risk')}">Smart ${l.smart}</span></td><td>${l.thesis}</td><td><a href="${l.official}" target="_blank">Official source</a></td></tr>`);
+      document.getElementById('lguTable').innerHTML = tableHTML(['LGU','Leadership seed','Admin route','Priority score','Permit','Barangay','Ops','Smart city','TowerCo thesis','Source'], rows);
+    }
+
+    function populateFilters() {
+      const lguSel = document.getElementById('permitLguFilter');
+      const stageSel = document.getElementById('permitStageFilter');
+      lguSel.innerHTML = '<option value="all">All LGUs</option>' + [...new Set(permits.map(p=>p.lgu))].map(x=>`<option>${x}</option>`).join('');
+      stageSel.innerHTML = '<option value="all">All stages</option>' + [...new Set(permits.map(p=>p.stage))].map(x=>`<option>${x}</option>`).join('');
+      const profileSel = document.getElementById('profileFilter');
+      profileSel.innerHTML = '<option value="all">All profiles</option>' + lguData.map(l=>`<option>${l.name}</option>`).join('');
+    }
+
+    function renderPermitTable() {
+      const q = document.getElementById('permitSearch')?.value || '';
+      const lgu = document.getElementById('permitLguFilter')?.value || 'all';
+      const stage = document.getElementById('permitStageFilter')?.value || 'all';
+      const data = permits.filter(p => (lgu==='all'||p.lgu===lgu) && (stage==='all'||p.stage===stage) && includesAny(p,q));
+      const rows = data.map(p => `<tr><td><strong>${p.site}</strong><br><span class="card-note">${p.mno}</span></td><td>${p.lgu}<br><span class="card-note">${p.barangay}</span></td><td><span class="badge b-blue">${p.type}</span></td><td>${p.stage}</td><td>${p.permits}</td><td>${p.submitted}<br><span class="badge ${statusBadge(p.days,'aging')}">${p.days} days</span></td><td>${p.blocker}</td><td>${p.office}</td><td>${p.owner}</td><td><span class="badge ${p.escalation==='City Admin'||p.escalation==='Leadership'?'b-red':p.escalation==='Dept Head'?'b-amber':'b-green'}">${p.escalation}</span></td><td>${p.next}</td><td>${p.target}</td><td>₱${p.revenue.toFixed(2)}M</td></tr>`);
+      document.getElementById('permitTable').innerHTML = tableHTML(['Site ID','LGU / Barangay','Site type','Stage','Required permits','Submitted / aging','Current blocker','LGU office','TowerCo owner','Escalation','Next action','Target','Revenue at risk'], rows);
+    }
+
+    function renderStakeholderTable() {
+      const q = document.getElementById('stakeholderSearch')?.value || '';
+      const data = stakeholders.filter(s=>includesAny(s,q));
+      const rows = data.map(s=>`<tr><td><strong>${s.lgu}</strong></td><td>${s.office}</td><td>${s.role}</td><td><span class="badge ${s.influence==='High'?'b-red':s.influence.includes('Medium')?'b-amber':'b-blue'}">${s.influence}</span></td><td>${s.status}</td><td>${s.owner}</td><td>${s.next}</td></tr>`);
+      document.getElementById('stakeholderTable').innerHTML = tableHTML(['LGU','Office / department','Role','Influence','Engagement status','Relationship owner','Next action'], rows);
+    }
+
+    function renderSiteBankTable() {
+      const q = document.getElementById('siteBankSearch')?.value || '';
+      const data = siteBank.filter(s=>includesAny(s,q));
+      const rows = data.map(s=>`<tr><td><strong>${s.location}</strong></td><td>${s.lgu}<br><span class="card-note">${s.barangay}</span></td><td>${s.asset}</td><td><span class="badge ${s.ownership==='Public'?'b-purple':'b-blue'}">${s.ownership}</span></td><td>${s.siteType}</td><td>${s.demand}</td><td>${s.feasibility}</td><td>${s.alignment}</td><td><span class="badge ${s.risk.includes('High')?'b-red':s.risk==='Medium'?'b-amber':'b-green'}">${s.risk}</span></td><td>${s.next}</td></tr>`);
+      document.getElementById('siteBankTable').innerHTML = tableHTML(['Location','LGU / Barangay','Asset type','Ownership','Possible site type','MNO demand signal','Feasibility','LGU alignment','Risk','Next step'], rows);
+    }
+
+    function renderOpportunityTable() {
+      const rows = opportunities.map(o=>`<tr><td><strong>${o.lgu}</strong></td><td><span class="badge b-purple">${o.type}</span></td><td>${o.description}</td><td>${o.model}</td><td>${o.decision}</td><td>${o.mno}</td><td>${o.status}</td><td>${o.next}</td></tr>`);
+      document.getElementById('opportunityTable').innerHTML = tableHTML(['LGU','Opportunity','Description','Business model','LGU decision-maker','MNO relevance','Status','Next action'], rows);
+      document.getElementById('oppCards').innerHTML = opportunities.slice(0,6).map((o,i)=>`<div class="pipeline-card"><div class="rank">${i+1}</div><div><h4>${o.type} · ${o.lgu}</h4><p>${o.model}</p><p>${o.next}</p></div><span class="badge b-purple">${o.status}</span></div>`).join('');
+    }
+
+    function renderRiskTable() {
+      const q = document.getElementById('riskSearch')?.value || '';
+      const data = risks.filter(r=>includesAny(r,q));
+      const rows = data.map(r=>`<tr><td><strong>${r.lgu}</strong></td><td>${r.issue}</td><td>${r.site}</td><td>${r.impact}</td><td>${r.revenue}</td><td><span class="badge ${statusBadge(r.aging,'aging')}">${r.aging} days</span></td><td><span class="badge ${r.level==='City Admin'?'b-red':r.level==='Dept Head'?'b-amber':'b-green'}">${r.level}</span></td><td>${r.owner}</td><td>${r.intervention}</td><td>${r.status}</td></tr>`);
+      document.getElementById('riskTable').innerHTML = tableHTML(['LGU','Issue','Site / project','Impact','Revenue at risk','Ageing','Escalation','Owner','Required intervention','Status'], rows);
+    }
+
+    function renderProfiles() {
+      const f = document.getElementById('profileFilter')?.value || 'all';
+      const data = lguData.filter(l => f==='all' || l.name===f);
+      document.getElementById('profilesGrid').innerHTML = data.map(l => `
+        <article class="card profile-card">
+          <h3>${l.rank}. ${l.name}</h3>
+          <div class="profile-meta"><span class="badge b-blue">${l.region}</span><span class="badge b-gray">${l.type}</span><span class="badge b-purple">Score ${score(l)}</span></div>
+          <p><strong>Why it matters:</strong> ${l.thesis}</p>
+          <p><strong>Leadership seed:</strong> Mayor: ${l.mayor}; Vice Mayor: ${l.viceMayor}; Admin route: ${l.admin}.</p>
+          <div class="profile-section"><h4>Key departments</h4><p>${l.departments}</p></div>
+          <div class="profile-section"><h4>Site-build relevance</h4><ul class="profile-list"><li>Permit route normally passes through barangay, planning/zoning, OBO, engineering and BFP depending on site type.</li><li>Rooftop, IBS, small cell, GBT and public asset feasibility should be tagged separately.</li><li>Use City Administrator route for cross-office blockers and ageing files.</li></ul></div>
+          <div class="profile-section"><h4>Operations relevance</h4><ul class="profile-list"><li>Monitor site access, generator/fuel/noise complaints, public safety, inspection readiness and disaster coordination.</li><li>Maintain barangay-level focal map for high-risk sites.</li></ul></div>
+          <div class="profile-section"><h4>Recommended first 3 engagement points</h4><ul class="profile-list"><li>City Administrator / Mayor’s Office for executive alignment.</li><li>OBO and Planning/Zoning for file movement and feasibility validation.</li><li>Barangay Affairs / Barangay Captain for ground-level acceptance and issue resolution.</li></ul></div>
+          <div class="profile-section"><h4>Dashboard fields to maintain</h4><p>Current issues, pending permits, revenue at risk, future site bank count, next action, internal owner, escalation status, last and next engagement date.</p></div>
+          <div class="profile-section"><h4>Official source</h4><p><a href="${l.official}" target="_blank">${l.official}</a></p></div>
+        </article>`).join('');
+    }
+
+    function renderSources() {
+      document.getElementById('sourceList').innerHTML = sources.map(s => `<div class="source-item"><a href="${s.url}" target="_blank">${s.name}</a><p>${s.note}</p></div>`).join('');
+    }
+
+    function exportVisibleTable() {
+      const active = document.querySelector('.tab-panel.active');
+      const table = active.querySelector('table');
+      if (!table) { alert('No table visible in this tab.'); return; }
+      let csv = [];
+      table.querySelectorAll('tr').forEach(row => {
+        const cols = [...row.querySelectorAll('th,td')].map(cell => '"' + cell.innerText.replace(/"/g,'""').replace(/\n/g,' | ') + '"');
+        csv.push(cols.join(','));
+      });
+      const blob = new Blob([csv.join('\n')], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lgu_dashboard_export.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function init() {
+      initNav();
+      kpis(); renderBars(); renderAging(); renderHeatmap(); renderTopEscalations();
+      populateFilters();
+      renderLGUTable(); renderPermitTable(); renderStakeholderTable(); renderSiteBankTable(); renderOpportunityTable(); renderRiskTable(); renderProfiles(); renderSources();
+    }
+    init();
+  </script>
+</body>
+</html>
